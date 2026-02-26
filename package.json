@@ -1,0 +1,33 @@
+{
+  "name": "@abdalla_hatim/project-file-uploader",
+  "version": "1.0.0",
+  "description": "MVC Express Prisma PostgreSQL Bcrypt EJS PassportJS Project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "express",
+    "prisma",
+    "postgresql",
+    "passport",
+    "ejs",
+    "mvc"
+  ],
+  "author": "Abdalla_Hatim <alkatemoffical@gmail.com> (https://github.com/AbdullahHatim)",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^7.4.1",
+    "bcryptjs": "^3.0.3",
+    "ejs": "^4.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "prisma": "^7.4.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

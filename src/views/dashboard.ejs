@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .navbar {
+      background: white;
+      padding: 15px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .navbar h1 {
+      color: #667eea;
+      font-size: 24px;
+    }
+    .navbar .user-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .navbar .user-info span {
+      color: #555;
+      font-weight: bold;
+    }
+    .navbar a {
+      color: #667eea;
+      text-decoration: none;
+      padding: 8px 16px;
+      border: 1px solid #667eea;
+      border-radius: 5px;
+      transition: all 0.3s;
+    }
+    .navbar a:hover {
+      background: #667eea;
+      color: white;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+    .welcome-card {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .welcome-card h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .welcome-card p {
+      color: #666;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>File Uploader</h1>
+    <div class="user-info">
+      <% if(user) { %>
+        <span>Welcome, <%= user.name %></span>
+      <% } %>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+  
+  <div class="container">
+    <div class="welcome-card">
+      <h2>Dashboard</h2>
+      <% if(user) { %>
+        <p>Welcome to your dashboard, <strong><%= user.name %></strong>!</p>
+        <p>Your email: <%= user.email %></p>
+        <p>Account created: <%= user.createdAt.toDateString() %></p>
+      <% } %>
+      <p>This is a protected route. You must be logged in to see this page.</p>
+    </div>
+  </div>
+</body>
+</html>
