@@ -1,0 +1,119 @@
+# Project File Uploader - Agent Documentation
+
+## Project Overview
+
+This is a full-stack MVC web application built with Express, Prisma ORM, PostgreSQL, Bcrypt, EJS, and PassportJS. It provides user authentication with registration, login, and a protected dashboard.
+
+## Technology Stack
+
+- **Runtime**: Node.js
+- **Framework**: Express.js
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: Passport.js (Local Strategy)
+- **Password Hashing**: Bcryptjs
+- **Templating**: EJS
+- **Session Management**: Express Session
+
+## Project Structure
+
+```
+project-file-uploader/
+├── prisma/
+│   ├── schema.prisma          # Database schema
+│   ├── migrations/            # Database migrations
+│   └── config.ts              # Prisma configuration
+├── src/
+│   ├── config/
+│   │   ├── db.js              # Prisma client instance
+│   │   └── passport.js        # Passport.js configuration
+│   ├── middleware/
+│   │   └── auth.js            # Authentication middleware
+│   ├── models/
+│   │   └── User.js            # User model
+│   ├── routes/
+│   │   ├── authRoutes.js      # Authentication routes
+│   │   └── userRoutes.js      # User routes (dashboard)
+│   ├── views/
+│   │   ├── login.ejs          # Login page
+│   │   ├── register.ejs       # Registration page
+│   │   └── dashboard.ejs      # Protected dashboard
+│   └── app.js                 # Express app configuration
+├── .env                       # Environment variables
+├── server.js                  # Entry point
+└── package.json               # Dependencies
+```
+
+## Database Schema
+
+### User Model
+- `id` - Integer, Primary Key, Auto-increment
+- `email` - String, Unique
+- `password` - String (hashed)
+- `name` - String, Optional
+- `createdAt` - DateTime, Default now
+- `updatedAt` - DateTime, Auto-update
+
+## Environment Variables
+
+```env
+DATABASE_URL="postgresql://Admin:Admin@localhost:5432/fileupload?schema=public"
+SESSION_SECRET=your-secret-key-change-this
+PORT=3000
+```
+
+## Available Scripts
+
+- `npm start` - Start the production server
+- `npm run dev` - Start development server with nodemon
+- `npx prisma studio` - Open Prisma database GUI
+- `npx prisma migrate dev` - Run database migrations
+
+## Routes
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/` | Redirect to login |
+| GET | `/login` | Login page |
+| POST | `/login` | Handle login |
+| GET | `/register` | Registration page |
+| POST | `/register` | Handle registration |
+| GET | `/logout` | Logout |
+| GET | `/users/dashboard` | Protected dashboard |
+
+## Authentication Flow
+
+1. **Registration**: User submits name, email, password. Password is hashed with bcrypt (salt 10) before storing in database.
+
+2. **Login**: User submits email/password. Passport.js local strategy validates credentials against database.
+
+3. **Session**: Express-session manages user sessions. Passport serializes/deserializes user from session.
+
+4. **Protection**: The `ensureAuthenticated` middleware protects routes that require login.
+
+## Common Development Tasks
+
+### Adding a new route
+1. Add route handler in appropriate file under `src/routes/`
+2. Register route in `src/app.js`
+
+### Adding a new model
+1. Add model to `prisma/schema.prisma`
+2. Run `npx prisma migrate dev --name model_name`
+3. Create model helper in `src/models/`
+
+### Modifying the database schema
+1. Update `prisma/schema.prisma`
+2. Run `npx prisma migrate dev --name migration_name`
+3. Regenerate Prisma client: `npx prisma generate`
+
+## Dependencies
+
+- express - Web framework
+- @prisma/client - Prisma database client
+- prisma - Database ORM
+- passport - Authentication middleware
+- passport-local - Username/password strategy
+- bcryptjs - Password hashing
+- ejs - Template engine
+- express-session - Session management
+- nodemon - Development auto-reload
