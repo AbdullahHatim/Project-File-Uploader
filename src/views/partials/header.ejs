@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'File Uploader' %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <% if(typeof showNavbar !== 'undefined' && showNavbar) { %>
+  <nav class="navbar">
+    <h1>File Uploader</h1>
+    <div class="user-info">
+      <% if(user) { %>
+        <span>Welcome, <%= user.name %></span>
+      <% } %>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+  <% } %>
