@@ -39,8 +39,43 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Global variables for views
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   res.locals.user = req.user || null;
+  
+  if (req.user) {
+    try {
+      const result = await prisma.file.aggregate({
+        where: { userId: req.user.id },
+        _sum: { size: true }
+      });
+      const totalSize = result._sum.size || 0;
+      const limit = 250 * 1024 * 1024; // 250MB in bytes
+      
+      res.locals.storageUsed = totalSize;
+      res.locals.storageLimit = limit;
+      res.locals.storagePercentage = Math.min(Math.round((totalSize / limit) * 100), 100);
+      
+      // Helper to format bytes to human readable format
+      res.locals.formatBytes = (bytes, decimals = 2) => {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+      };
+    } catch (err) {
+      console.error('Error calculating storage:', err);
+      res.locals.storageUsed = 0;
+      res.locals.storageLimit = 250 * 1024 * 1024;
+      res.locals.storagePercentage = 0;
+    }
+  } else {
+    res.locals.storageUsed = 0;
+    res.locals.storageLimit = 250 * 1024 * 1024;
+    res.locals.storagePercentage = 0;
+  }
+  
   next();
 });
 

@@ -18,17 +18,14 @@ router.get('/', ensureAuthenticated, (req, res) => {
 
 // @route   POST /upload
 // @desc    Handle file upload
-router.post('/', ensureAuthenticated, (req, res) => {
+router.post('/', ensureAuthenticated, async (req, res) => {
   const uploadSingle = upload.single('file');
 
-  uploadSingle(req, res, (err) => {
+  uploadSingle(req, res, async (err) => {
     const folderId = req.body.folderId ? parseInt(req.body.folderId) : null;
 
     if (err instanceof multer.MulterError) {
-      let message = 'An error occurred during upload.';
-      if (err.code === 'LIMIT_FILE_SIZE') {
-        message = 'File is too large! Maximum limit is 10MB.';
-      }
+      let message = 'An error occurred during upload: ' + err.message;
       return res.render('upload', { 
         user: req.user, 
         error_msg: message,
@@ -49,18 +46,39 @@ router.post('/', ensureAuthenticated, (req, res) => {
         folderId
       });
     }
-    
-    prisma.file.create({
-      data: {
-        filename: req.file.filename,
-        path: req.file.path,
-        size: req.file.size,
-        mimetype: req.file.mimetype,
-        userId: req.user.id,
-        folderId: folderId
+
+    try {
+      // Check storage limit
+      const result = await prisma.file.aggregate({
+        where: { userId: req.user.id },
+        _sum: { size: true }
+      });
+      const currentSize = result._sum.size || 0;
+      const limit = 250 * 1024 * 1024; // 250MB
+
+      if (currentSize + req.file.size > limit) {
+        // Delete the file that was just uploaded by multer
+        const fs = require('fs');
+        fs.unlinkSync(req.file.path);
+
+        return res.render('upload', { 
+          user: req.user, 
+          error_msg: `Upload failed. You have reached your storage limit of 250MB. (Current: ${res.locals.formatBytes(currentSize)})`,
+          folderId
+        });
       }
-    })
-    .then(() => {
+      
+      await prisma.file.create({
+        data: {
+          filename: req.file.filename,
+          path: req.file.path,
+          size: req.file.size,
+          mimetype: req.file.mimetype,
+          userId: req.user.id,
+          folderId: folderId
+        }
+      });
+
       // If uploaded from dashboard, redirect back to dashboard
       if (req.headers.referer && req.headers.referer.includes('/users/dashboard')) {
         return res.redirect(folderId ? `/users/dashboard?folderId=${folderId}` : '/users/dashboard');
@@ -71,15 +89,14 @@ router.post('/', ensureAuthenticated, (req, res) => {
         success_msg: `File "${req.file.originalname}" uploaded successfully! Redirecting to dashboard...`,
         folderId
       });
-    })
-    .catch(dbErr => {
-      console.error('Database error:', dbErr);
+    } catch (dbErr) {
+      console.error('Error during upload processing:', dbErr);
       res.render('upload', { 
         user: req.user, 
-        error_msg: 'File uploaded but failed to register in database.',
+        error_msg: 'An error occurred while processing your upload.',
         folderId
       });
-    });
+    }
   });
 });
 

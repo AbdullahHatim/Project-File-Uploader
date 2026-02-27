@@ -145,6 +145,8 @@ PORT=3000
 
 3. **File Upload**: Files can be uploaded directly to the root or into a specific folder. Multer handles the filesystem storage, and Prisma registers the file in the database.
 
+4. **Storage Quota**: Each user has a maximum storage limit of 250MB. The current usage is calculated on every request and displayed in the navbar with a progress bar. If a user attempts to upload a file that would exceed this limit, the upload is blocked and the file is removed from the disk.
+
 ## Common Development Tasks
 
 ### Adding a new route

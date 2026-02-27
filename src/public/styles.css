@@ -216,6 +216,42 @@ a:hover {
   color: white;
 }
 
+/* Storage Info */
+.storage-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  margin-right: 10px;
+}
+
+.storage-text {
+  font-size: 12px;
+  color: #5f6368;
+  margin-bottom: 4px;
+  text-align: right;
+}
+
+.storage-bar-container {
+  height: 6px;
+  background-color: #e8eaed;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.storage-bar {
+  height: 100%;
+  background-color: #667eea;
+  transition: width 0.3s ease;
+}
+
+.storage-bar.warning {
+  background-color: #f39c12;
+}
+
+.storage-bar.critical {
+  background-color: #e74c3c;
+}
+
 /* Dashboard */
 .dashboard-container {
   width: 100%;

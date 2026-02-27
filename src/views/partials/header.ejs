@@ -14,6 +14,14 @@
     <h1>File Uploader</h1>
     <div class="user-info">
       <% if(user) { %>
+        <div class="storage-info">
+          <div class="storage-text">
+            <span><%= formatBytes(storageUsed) %> / <%= formatBytes(storageLimit) %></span>
+          </div>
+          <div class="storage-bar-container">
+            <div class="storage-bar <%= storagePercentage > 90 ? 'critical' : (storagePercentage > 70 ? 'warning' : '') %>" style="width: <%= storagePercentage %>%"></div>
+          </div>
+        </div>
         <a href="/users/dashboard" class="nav-link">Dashboard</a>
         <a href="/upload<%= typeof folderId !== 'undefined' && folderId ? "?folderId=" + folderId : "" %>" class="nav-link">Upload</a>
         <span>Welcome, <%= user.name %></span>
