@@ -12,35 +12,41 @@ This is a full-stack MVC web application built with Express, Prisma ORM, Postgre
 - **Authentication**: Passport.js (Local Strategy)
 - **Password Hashing**: Bcryptjs
 - **Templating**: EJS
-- **Session Management**: Express Session
+- **Session Management**: Express Session with Prisma Session Store
 
 ## Project Structure
 
 ```
 project-file-uploader/
 ├── prisma/
-│   ├── schema.prisma          # Database schema
-│   ├── migrations/            # Database migrations
-│   └── config.ts              # Prisma configuration
+│   ├── schema.prisma          # Database schema (User, Session)
+│   └── migrations/            # Database migrations
 ├── src/
 │   ├── config/
 │   │   ├── db.js              # Prisma client instance
 │   │   └── passport.js        # Passport.js configuration
+│   ├── controllers/           # Route controllers (currently empty)
 │   ├── middleware/
 │   │   └── auth.js            # Authentication middleware
 │   ├── models/
 │   │   └── User.js            # User model
+│   ├── public/
+│   │   └── styles.css         # Global styles (White background)
 │   ├── routes/
 │   │   ├── authRoutes.js      # Authentication routes
 │   │   └── userRoutes.js      # User routes (dashboard)
 │   ├── views/
+│   │   ├── partials/          # EJS partials (header, footer)
 │   │   ├── login.ejs          # Login page
 │   │   ├── register.ejs       # Registration page
-│   │   └── dashboard.ejs      # Protected dashboard
-│   └── app.js                 # Express app configuration
+│   │   ├── dashboard.ejs      # Protected dashboard
+│   │   └── error.ejs          # Error page
+│   └── app.js                 # Express app configuration (Prisma Session Store)
 ├── .env                       # Environment variables
-├── server.js                  # Entry point
-└── package.json               # Dependencies
+├── .gitignore                 # Git ignore file
+├── package.json               # Dependencies and scripts
+├── prisma.config.ts           # Prisma configuration
+└── server.js                  # Entry point
 ```
 
 ## Database Schema
@@ -53,6 +59,12 @@ project-file-uploader/
 - `createdAt` - DateTime, Default now
 - `updatedAt` - DateTime, Auto-update
 
+### Session Model
+- `id` - String, Primary Key
+- `sid` - String, Unique
+- `data` - String (JSON)
+- `expiresAt` - DateTime
+
 ## Environment Variables
 
 ```env
@@ -64,7 +76,7 @@ PORT=3000
 ## Available Scripts
 
 - `npm start` - Start the production server
-- `npm run dev` - Start development server with nodemon
+- `npm run dev` - Start development server with node watch mode
 - `npx prisma studio` - Open Prisma database GUI
 - `npx prisma migrate dev` - Run database migrations
 
@@ -86,7 +98,7 @@ PORT=3000
 
 2. **Login**: User submits email/password. Passport.js local strategy validates credentials against database.
 
-3. **Session**: Express-session manages user sessions. Passport serializes/deserializes user from session.
+3. **Session**: Express-session manages user sessions using `@quixo3/prisma-session-store` to persist sessions in PostgreSQL. Passport serializes/deserializes user from session.
 
 4. **Protection**: The `ensureAuthenticated` middleware protects routes that require login.
 
@@ -116,4 +128,4 @@ PORT=3000
 - bcryptjs - Password hashing
 - ejs - Template engine
 - express-session - Session management
-- nodemon - Development auto-reload
+- @quixo3/prisma-session-store - Prisma session store for express-session
