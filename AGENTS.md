@@ -94,9 +94,9 @@ PORT=3000
 
 ## Authentication Flow
 
-1. **Registration**: User submits name, email, password. Password is hashed with bcrypt (salt 10) before storing in database.
+1. **Registration**: User submits name, email, password. Input is validated using `express-validator`. Password is hashed with bcrypt (salt 10) before storing in database.
 
-2. **Login**: User submits email/password. Passport.js local strategy validates credentials against database.
+2. **Login**: User submits email/password. Input is validated using `express-validator`. Passport.js local strategy validates credentials against database.
 
 3. **Session**: Express-session manages user sessions using `@quixo3/prisma-session-store` to persist sessions in PostgreSQL. Passport serializes/deserializes user from session.
 
@@ -129,3 +129,4 @@ PORT=3000
 - ejs - Template engine
 - express-session - Session management
 - @quixo3/prisma-session-store - Prisma session store for express-session
+- express-validator - Input validation middleware
