@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This is a full-stack MVC web application built with Express, Prisma ORM, PostgreSQL, Bcrypt, EJS, and PassportJS. It provides user authentication with registration, login, and a protected dashboard where users can upload files to the local filesystem.
+This is a full-stack MVC web application built with Express, Prisma ORM, PostgreSQL, Bcrypt, EJS, and PassportJS. It provides user authentication with registration, login, and a protected dashboard where users can manage folders and upload files to the local filesystem.
 
 ## Technology Stack
 
@@ -20,7 +20,7 @@ This is a full-stack MVC web application built with Express, Prisma ORM, Postgre
 ```
 project-file-uploader/
 ├── prisma/
-│   ├── schema.prisma          # Database schema (User, Session, File)
+│   ├── schema.prisma          # Database schema (User, Session, File, Folder)
 │   └── migrations/            # Database migrations
 ├── src/
 │   ├── config/
@@ -33,16 +33,17 @@ project-file-uploader/
 │   ├── models/
 │   │   └── User.js            # User model
 │   ├── public/
-│   │   └── styles.css         # Global styles (White background)
+│   │   └── styles.css         # Global styles (Google Drive-like dashboard)
 │   ├── routes/
 │   │   ├── authRoutes.js      # Authentication routes
 │   │   ├── userRoutes.js      # User routes (dashboard)
-│   │   └── uploadRoutes.js    # File upload routes
+│   │   ├── uploadRoutes.js    # File upload routes
+│   │   └── folderRoutes.js    # Folder CRUD routes
 │   ├── views/
 │   │   ├── partials/          # EJS partials (header, footer)
 │   │   ├── login.ejs          # Login page
 │   │   ├── register.ejs       # Registration page
-│   │   ├── dashboard.ejs      # Protected dashboard
+│   │   ├── dashboard.ejs      # Protected dashboard (Folder/File view)
 │   │   ├── upload.ejs         # File upload page
 │   │   └── error.ejs          # Error page
 │   └── app.js                 # Express app configuration (Prisma Session Store)
@@ -64,6 +65,16 @@ project-file-uploader/
 - `createdAt` - DateTime, Default now
 - `updatedAt` - DateTime, Auto-update
 - `files` - Relation to File model (One-to-Many)
+- `folders` - Relation to Folder model (One-to-Many)
+
+### Folder Model
+- `id` - Integer, Primary Key, Auto-increment
+- `name` - String
+- `createdAt` - DateTime, Default now
+- `updatedAt` - DateTime, Auto-update
+- `userId` - Integer, Foreign Key to User
+- `parentId` - Integer, Optional Foreign Key to parent Folder (Recursive)
+- `files` - Relation to File model (One-to-Many)
 
 ### File Model
 - `id` - Integer, Primary Key, Auto-increment
@@ -73,7 +84,7 @@ project-file-uploader/
 - `mimetype` - String
 - `createdAt` - DateTime, Default now
 - `userId` - Integer, Foreign Key to User
-- `user` - Relation to User model
+- `folderId` - Integer, Optional Foreign Key to Folder
 
 ### Session Model
 - `id` - String, Primary Key
@@ -107,9 +118,12 @@ PORT=3000
 | GET | `/register` | Registration page |
 | POST | `/register` | Handle registration |
 | GET | `/logout` | Logout |
-| GET | `/users/dashboard` | Protected dashboard |
+| GET | `/users/dashboard` | Protected dashboard (supports `?folderId=`) |
 | GET | `/upload` | File upload page (Protected) |
 | POST | `/upload` | Handle file upload (Protected) |
+| POST | `/folders/create` | Create a new folder |
+| POST | `/folders/update/:id` | Rename a folder |
+| POST | `/folders/delete/:id` | Delete a folder (Cascade) |
 
 ## Authentication Flow
 
@@ -121,15 +135,13 @@ PORT=3000
 
 4. **Protection**: The `ensureAuthenticated` middleware protects routes that require login.
 
-## File Upload Flow
+## File & Folder Management
 
-1. **Configuration**: Multer is configured in `src/config/multer.js` to use `diskStorage`. Files are saved to the `uploads/` directory with a unique filename (timestamp + random number + original extension).
+1. **Dashboard**: The dashboard provides a Google Drive-like interface. Users can right-click to open a context menu for creating folders or uploading files.
 
-2. **Upload**: The dedicated upload page (`/upload`) contains a form with `enctype="multipart/form-data"`.
+2. **Folders**: Folders can be nested. Deleting a folder recursively deletes all its subfolders and files (Cascade Delete).
 
-3. **Processing**: The `/upload` route in `src/routes/uploadRoutes.js` uses the multer middleware. It handles errors (like file size limits) gracefully by rendering the upload page with an error message.
-
-4. **Registration**: Upon successful upload to the filesystem, a record is created in the `File` table in the database, linked to the current user. After a successful upload, the user is redirected to the dashboard after 2 seconds.
+3. **File Upload**: Files can be uploaded directly to the root or into a specific folder. Multer handles the filesystem storage, and Prisma registers the file in the database.
 
 ## Common Development Tasks
 

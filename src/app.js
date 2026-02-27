@@ -48,6 +48,7 @@ app.use((req, res, next) => {
 app.use('/', require('./routes/authRoutes'));
 app.use('/users', require('./routes/userRoutes'));
 app.use('/upload', require('./routes/uploadRoutes'));
+app.use('/folders', require('./routes/folderRoutes'));
 
 // Home route
 app.get('/', (req, res) => {
