@@ -176,3 +176,8 @@ PORT=3000
 - @quixo3/prisma-session-store - Prisma session store for express-session
 - express-validator - Input validation middleware
 - multer - Middleware for handling multipart/form-data (file uploads)
+
+## Recent Fixes
+
+- **Folder Clickability**: Fixed an issue where folders could only be entered by clicking the folder name. Now, clicking anywhere within the folder's grid item (except the actions menu) will navigate into the folder.
+- **File Deletion from Storage**: Fixed a bug where deleting a file or folder only removed the database records but left the actual files in the `uploads/` directory. Deletion now correctly removes files from the local filesystem.

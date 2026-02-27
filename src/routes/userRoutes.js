@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { ensureAuthenticated } = require('../middleware/auth');
 const prisma = require('../config/db');
+const fs = require('fs');
+const path = require('path');
 
 // Dashboard
 router.get('/dashboard', ensureAuthenticated, async (req, res) => {
@@ -99,6 +101,11 @@ router.post('/files/:id/delete', ensureAuthenticated, async (req, res) => {
     await prisma.file.delete({
       where: { id: parseInt(id), userId: req.user.id }
     });
+
+    // Delete from actual storage
+    if (fs.existsSync(file.path)) {
+      fs.unlinkSync(file.path);
+    }
 
     res.redirect(file.folderId ? `/users/dashboard?folderId=${file.folderId}` : '/users/dashboard');
   } catch (error) {

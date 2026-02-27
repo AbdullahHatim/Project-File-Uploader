@@ -178,6 +178,18 @@
   function hideRenameFolderModal() {
     document.getElementById('rename-folder-modal').style.display = 'none';
   }
+
+  // Make folders clickable
+  document.querySelectorAll('.grid-item.folder').forEach(folder => {
+    folder.addEventListener('click', (e) => {
+      // Don't trigger if clicking on the actions menu or its children
+      if (e.target.closest('.item-actions')) {
+        return;
+      }
+      const folderId = folder.getAttribute('data-id');
+      window.location.href = `/users/dashboard?folderId=${folderId}`;
+    });
+  });
 </script>
 
 <%- include('partials/footer') %>
