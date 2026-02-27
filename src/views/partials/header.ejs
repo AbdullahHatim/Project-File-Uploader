@@ -23,10 +23,14 @@
           </div>
         </div>
         <a href="/users/dashboard" class="nav-link">Dashboard</a>
+        <a href="/shares" class="nav-link">Shares</a>
         <a href="/upload<%= typeof folderId !== 'undefined' && folderId ? "?folderId=" + folderId : "" %>" class="nav-link">Upload</a>
         <span>Welcome, <%= user.name %></span>
+        <a href="/logout" class="logout-btn">Logout</a>
+      <% } else { %>
+        <a href="/login" class="nav-link">Login</a>
+        <a href="/register" class="nav-link">Register</a>
       <% } %>
-      <a href="/logout" class="logout-btn">Logout</a>
     </div>
   </nav>
   <% } %>

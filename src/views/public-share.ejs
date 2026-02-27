@@ -1,0 +1,41 @@
+<%- include('partials/header', { showNavbar: true }) %>
+
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h2>Shared Folder: <%= folder.name %></h2>
+  </div>
+
+  <div class="grid-container">
+    <!-- Folders -->
+    <% folder.children.forEach(subfolder => { %>
+      <div class="grid-item folder">
+        <div class="item-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#5f6368"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
+        </div>
+        <div class="item-name">
+          <span><%= subfolder.name %></span>
+        </div>
+      </div>
+    <% }) %>
+
+    <!-- Files -->
+    <% folder.files.forEach(file => { %>
+      <div class="grid-item file">
+        <div class="item-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#5f6368"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"></path></svg>
+        </div>
+        <div class="item-name">
+          <span><%= file.filename %></span>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (folder.children.length === 0 && folder.files.length === 0) { %>
+    <div class="empty-state">
+      <p>This folder is empty.</p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

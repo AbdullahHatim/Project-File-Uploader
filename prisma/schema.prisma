@@ -29,6 +29,7 @@ model Folder {
   parent    Folder?  @relation("SubFolders", fields: [parentId], references: [id], onDelete: Cascade)
   children  Folder[] @relation("SubFolders")
   files     File[]
+  shares    Share[]
 }
 
 model File {
@@ -42,6 +43,14 @@ model File {
   user      User     @relation(fields: [userId], references: [id])
   folderId  Int?
   folder    Folder?  @relation(fields: [folderId], references: [id], onDelete: Cascade)
+}
+
+model Share {
+  id        String   @id @default(uuid())
+  folderId  Int
+  folder    Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Session {

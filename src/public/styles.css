@@ -530,3 +530,56 @@ a:hover {
 .empty-state p {
   margin-bottom: 10px;
 }
+
+/* Shares List */
+.shares-list {
+  background: white;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+}
+
+.bg-success {
+  background-color: #28a745;
+}
+
+.bg-danger {
+  background-color: #dc3545;
+}
+
+.input-group {
+  display: flex;
+  gap: 5px;
+}
+
+.input-group input {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.input-group button {
+  width: auto;
+  padding: 4px 12px;
+  font-size: 12px;
+}

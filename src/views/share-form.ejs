@@ -1,0 +1,27 @@
+<%- include('partials/header', { showNavbar: true }) %>
+
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Share Folder: <%= folder.name %></h2>
+    <p>Set the duration for the share link. After this time, the link will expire.</p>
+    
+    <form action="/folder/<%= folder.id %>/share" method="POST">
+      <div class="form-group">
+        <label for="duration">Duration (Days)</label>
+        <select name="duration" id="duration" required>
+          <option value="1">1 Day</option>
+          <option value="3">3 Days</option>
+          <option value="7">7 Days</option>
+          <option value="30">30 Days</option>
+        </select>
+      </div>
+      
+      <div class="auth-actions">
+        <a href="/users/dashboard" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Generate Link</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -86,6 +86,12 @@ project-file-uploader/
 - `userId` - Integer, Foreign Key to User
 - `folderId` - Integer, Optional Foreign Key to Folder
 
+### Share Model
+- `id` - String (UUID), Primary Key
+- `folderId` - Integer, Foreign Key to Folder
+- `expiresAt` - DateTime
+- `createdAt` - DateTime, Default now
+
 ### Session Model
 - `id` - String, Primary Key
 - `sid` - String, Unique
@@ -126,6 +132,10 @@ PORT=3000
 | POST | `/folders/create` | Create a new folder |
 | POST | `/folders/update/:id` | Rename a folder |
 | POST | `/folders/delete/:id` | Delete a folder (Cascade) |
+| GET | `/shares` | List all active shares owned by user |
+| GET | `/folder/:folderId/share` | Show share duration form |
+| POST | `/folder/:folderId/share` | Generate a new share link |
+| GET | `/share/:shareId` | Public view for shared folder |
 
 ## Authentication Flow
 

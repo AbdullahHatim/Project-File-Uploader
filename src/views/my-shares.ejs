@@ -1,0 +1,60 @@
+<%- include('partials/header', { showNavbar: true }) %>
+
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h2>My Shared Folders</h2>
+  </div>
+
+  <div class="shares-list">
+    <% if (shares.length === 0) { %>
+      <div class="empty-state">
+        <p>You haven't shared any folders yet.</p>
+      </div>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Folder Name</th>
+            <th>Created At</th>
+            <th>Expires At</th>
+            <th>Status</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% shares.forEach(share => { %>
+            <% const isExpired = new Date() > share.expiresAt; %>
+            <tr>
+              <td><%= share.folder.name %></td>
+              <td><%= share.createdAt.toLocaleString() %></td>
+              <td><%= share.expiresAt.toLocaleString() %></td>
+              <td>
+                <span class="badge <%= isExpired ? 'bg-danger' : 'bg-success' %>">
+                  <%= isExpired ? 'Expired' : 'Active' %>
+                </span>
+              </td>
+              <td>
+                <div class="input-group">
+                  <input type="text" class="form-control form-control-sm" value="<%= `${protocol}://${host}/share/${share.id}` %>" readonly id="share-<%= share.id %>">
+                  <button class="btn btn-outline-secondary btn-sm" onclick="copyLink('share-<%= share.id %>')">Copy</button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  function copyLink(id) {
+    const copyText = document.getElementById(id);
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value);
+    alert("Link copied to clipboard!");
+  }
+</script>
+
+<%- include('partials/footer') %>
