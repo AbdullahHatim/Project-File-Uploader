@@ -20,6 +20,7 @@
   "dependencies": {
     "@prisma/client": "^5.22.0",
     "@quixo3/prisma-session-store": "^3.1.19",
+    "archiver": "^7.0.1",
     "bcryptjs": "^3.0.3",
     "ejs": "^4.0.1",
     "express": "^5.2.1",

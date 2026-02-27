@@ -19,6 +19,7 @@
             <th>Expires At</th>
             <th>Status</th>
             <th>Link</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -38,6 +39,11 @@
                   <input type="text" class="form-control form-control-sm" value="<%= `${protocol}://${host}/share/${share.id}` %>" readonly id="share-<%= share.id %>">
                   <button class="btn btn-outline-secondary btn-sm" onclick="copyLink('share-<%= share.id %>')">Copy</button>
                 </div>
+              </td>
+              <td>
+                <form action="/share/<%= share.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this share link? This will not delete the folder or its files.')">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
               </td>
             </tr>
           <% }) %>

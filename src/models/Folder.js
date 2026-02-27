@@ -1,4 +1,5 @@
 const prisma = require('../config/db');
+const path = require('path');
 
 const Folder = {
   async create(data) {
@@ -46,6 +47,32 @@ const Folder = {
       files = files.concat(subFiles);
     }
     return files;
+  },
+
+  async getFolderContentRecursively(folderId, userId, relativePath = '') {
+    let items = [];
+    
+    const files = await prisma.file.findMany({
+      where: { folderId, userId }
+    });
+    
+    for (const file of files) {
+      items.push({
+        ...file,
+        zipPath: path.join(relativePath, file.filename)
+      });
+    }
+    
+    const subfolders = await prisma.folder.findMany({
+      where: { parentId: folderId, userId }
+    });
+    
+    for (const sub of subfolders) {
+      const subItems = await this.getFolderContentRecursively(sub.id, userId, path.join(relativePath, sub.name));
+      items = items.concat(subItems);
+    }
+    
+    return items;
   }
 };
 

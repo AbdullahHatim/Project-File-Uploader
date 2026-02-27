@@ -11,4 +11,8 @@ router.get('/', ensureAuthenticated, uploadController.showUploadForm);
 // @desc    Handle file upload
 router.post('/', ensureAuthenticated, uploadController.handleUpload);
 
+// @route   GET /upload/download/:id
+// @desc    Download a file
+router.get('/download/:id', uploadController.downloadFile);
+
 module.exports = router;

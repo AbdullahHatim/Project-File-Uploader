@@ -1,7 +1,10 @@
 const multer = require('multer');
 const upload = require('../config/multer');
 const File = require('../models/File');
+const Folder = require('../models/Folder');
+const Share = require('../models/Share');
 const fs = require('fs').promises;
+const path = require('path');
 
 exports.showUploadForm = (req, res) => {
   const folderId = req.query.folderId || '';
@@ -85,4 +88,39 @@ exports.handleUpload = async (req, res) => {
       });
     }
   });
+};
+
+exports.downloadFile = async (req, res) => {
+  const { id } = req.params;
+  const { shareId } = req.query;
+
+  try {
+    let file;
+    if (req.user) {
+      // Try to find as owner
+      file = await File.findUnique(id, req.user.id);
+    }
+
+    // If not owner or not logged in, check if it's via a share
+    if (!file && shareId) {
+      const share = await Share.findUnique(shareId, {
+        folder: true
+      });
+
+      if (share && new Date() <= share.expiresAt) {
+        // Check if file is in this folder or its subfolders
+        const allFiles = await Folder.getAllFilesRecursively(share.folderId, share.folder.userId);
+        file = allFiles.find(f => f.id === parseInt(id));
+      }
+    }
+
+    if (!file) {
+      return res.status(404).send('File not found or access denied');
+    }
+
+    res.download(file.path, file.filename);
+  } catch (error) {
+    console.error('Download error:', error);
+    res.status(500).send('Error downloading file');
+  }
 };

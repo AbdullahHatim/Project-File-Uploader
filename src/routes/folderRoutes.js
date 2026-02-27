@@ -12,4 +12,7 @@ router.post('/update/:id', ensureAuthenticated, folderController.updateFolder);
 // Delete Folder
 router.post('/delete/:id', ensureAuthenticated, folderController.deleteFolder);
 
+// Download Folder
+router.get('/download/:id', folderController.downloadFolder);
+
 module.exports = router;

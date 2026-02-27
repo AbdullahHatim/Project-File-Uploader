@@ -10,5 +10,6 @@ router.get('/share/:shareId', shareController.viewSharedFolder);
 router.get('/shares', ensureAuthenticated, shareController.listMyShares);
 router.get('/folder/:folderId/share', ensureAuthenticated, shareController.showShareForm);
 router.post('/folder/:folderId/share', ensureAuthenticated, shareController.generateShareLink);
+router.post('/share/:shareId/delete', ensureAuthenticated, shareController.deleteShare);
 
 module.exports = router;

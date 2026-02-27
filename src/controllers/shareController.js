@@ -65,7 +65,7 @@ exports.viewSharedFolder = async (req, res) => {
       return res.status(410).send('Share link has expired');
     }
 
-    res.render('public-share', { folder: share.folder });
+    res.render('public-share', { folder: share.folder, shareId: share.id });
   } catch (error) {
     console.error(error);
     res.status(500).send('Server error');
@@ -94,6 +94,32 @@ exports.listMyShares = async (req, res) => {
       protocol: req.protocol,
       host: req.get('host')
     });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Server error');
+  }
+};
+
+exports.deleteShare = async (req, res) => {
+  const { shareId } = req.params;
+
+  try {
+    const share = await Share.findUnique(shareId, {
+      folder: true,
+    });
+
+    if (!share) {
+      return res.status(404).send('Share not found');
+    }
+
+    // Ensure only the owner of the folder can delete the share
+    if (share.folder.userId !== req.user.id) {
+      return res.status(403).send('Unauthorized');
+    }
+
+    await Share.delete(shareId);
+
+    res.redirect('/shares');
   } catch (error) {
     console.error(error);
     res.status(500).send('Server error');

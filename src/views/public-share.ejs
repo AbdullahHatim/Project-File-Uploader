@@ -3,6 +3,7 @@
 <div class="dashboard-container">
   <div class="dashboard-header">
     <h2>Shared Folder: <%= folder.name %></h2>
+    <a href="/folders/download/<%= folder.id %>?shareId=<%= shareId %>" class="btn-primary" style="width: auto; padding: 8px 16px; text-decoration: none; border-radius: 5px;">Download All (ZIP)</a>
   </div>
 
   <div class="grid-container">
@@ -15,6 +16,11 @@
         <div class="item-name">
           <span><%= subfolder.name %></span>
         </div>
+        <div class="item-actions">
+          <a href="/folders/download/<%= subfolder.id %>?shareId=<%= shareId %>" title="Download ZIP">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5f6368"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"></path></svg>
+          </a>
+        </div>
       </div>
     <% }) %>
 
@@ -26,6 +32,11 @@
         </div>
         <div class="item-name">
           <span><%= file.filename %></span>
+        </div>
+        <div class="item-actions">
+          <a href="/upload/download/<%= file.id %>?shareId=<%= shareId %>" title="Download">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5f6368"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"></path></svg>
+          </a>
         </div>
       </div>
     <% }) %>

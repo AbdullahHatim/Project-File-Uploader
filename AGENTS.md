@@ -132,12 +132,15 @@ PORT=3000
 | GET | `/users/folders/:id/details` | View folder details |
 | GET | `/upload` | File upload page (Protected) |
 | POST | `/upload` | Handle file upload (Protected) |
+| GET | `/upload/download/:id` | Download a file |
 | POST | `/folders/create` | Create a new folder |
 | POST | `/folders/update/:id` | Rename a folder |
 | POST | `/folders/delete/:id` | Delete a folder (Cascade) |
+| GET | `/folders/download/:id` | Download a folder as ZIP (Recursive) |
 | GET | `/shares` | List all active shares owned by user |
 | GET | `/folder/:folderId/share` | Show share duration form |
 | POST | `/folder/:folderId/share` | Generate a new share link |
+| POST | `/share/:shareId/delete` | Delete a share link |
 | GET | `/share/:shareId` | Public view for shared folder |
 
 ## Authentication Flow
@@ -189,9 +192,12 @@ PORT=3000
 - @quixo3/prisma-session-store - Prisma session store for express-session
 - express-validator - Input validation middleware
 - multer - Middleware for handling multipart/form-data (file uploads)
+- archiver - Library for creating ZIP archives (used for folder downloads)
 
-## Recent Fixes
+## Recent Fixes & Features
 
+- **Share Deletion**: Added the ability for users to delete their shared links from the "My Shares" page. Deleting a share only removes the access link and does not affect the original folder or files.
+- **File & Folder Downloads**: Implemented a download feature for both files and folders. Individual files can be downloaded directly, while folders are recursively zipped using `archiver` and downloaded as a single ZIP file. This feature is available in the dashboard context menus and on public share pages.
 - **Folder Clickability**: Fixed an issue where folders could only be entered by clicking the folder name. Now, clicking anywhere within the folder's grid item (except the actions menu) will navigate into the folder.
 - **File Deletion from Storage**: Fixed a bug where deleting a file or folder only removed the database records but left the actual files in the `uploads/` directory. Deletion now correctly removes files from the local filesystem.
 - **MVC Refactor**: Refactored the project to strictly follow the MVC pattern. Extracted business logic from routes into dedicated controllers (`src/controllers/`) and data access logic into models (`src/models/`). This improves code maintainability and separation of concerns.
