@@ -195,3 +195,7 @@ PORT=3000
 - **Folder Clickability**: Fixed an issue where folders could only be entered by clicking the folder name. Now, clicking anywhere within the folder's grid item (except the actions menu) will navigate into the folder.
 - **File Deletion from Storage**: Fixed a bug where deleting a file or folder only removed the database records but left the actual files in the `uploads/` directory. Deletion now correctly removes files from the local filesystem.
 - **MVC Refactor**: Refactored the project to strictly follow the MVC pattern. Extracted business logic from routes into dedicated controllers (`src/controllers/`) and data access logic into models (`src/models/`). This improves code maintainability and separation of concerns.
+- **Double Hashing Fix**: Resolved a critical bug where passwords were being hashed twice (once in the controller and once in the model), preventing users from logging in.
+- **Non-blocking I/O**: Replaced synchronous file operations with asynchronous ones to prevent blocking the Node.js event loop during file deletions and uploads.
+- **Robust Deletion**: Improved file and folder deletion logic to remove files from disk before deleting database records, ensuring better consistency and preventing orphaned files.
+- **Registration Validation**: Fixed an issue where `confirmPassword` was not correctly handled during validation errors on the registration page.
