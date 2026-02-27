@@ -1,13 +1,12 @@
-const prisma = require('../config/db');
+const Folder = require('../models/Folder');
+const Share = require('../models/Share');
 
 exports.showShareForm = async (req, res) => {
   const { folderId } = req.params;
   try {
-    const folder = await prisma.folder.findUnique({
-      where: { id: parseInt(folderId) },
-    });
+    const folder = await Folder.findUnique(folderId, req.user.id);
 
-    if (!folder || folder.userId !== req.user.id) {
+    if (!folder) {
       return res.status(404).send('Folder not found');
     }
 
@@ -23,22 +22,18 @@ exports.generateShareLink = async (req, res) => {
   const { duration } = req.body; // duration in days
 
   try {
-    const folder = await prisma.folder.findUnique({
-      where: { id: parseInt(folderId) },
-    });
+    const folder = await Folder.findUnique(folderId, req.user.id);
 
-    if (!folder || folder.userId !== req.user.id) {
+    if (!folder) {
       return res.status(404).send('Folder not found');
     }
 
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + parseInt(duration));
 
-    const share = await prisma.share.create({
-      data: {
-        folderId: folder.id,
-        expiresAt,
-      },
+    const share = await Share.create({
+      folderId: folder.id,
+      expiresAt,
     });
 
     const shareUrl = `${req.protocol}://${req.get('host')}/share/${share.id}`;
@@ -53,14 +48,11 @@ exports.viewSharedFolder = async (req, res) => {
   const { shareId } = req.params;
 
   try {
-    const share = await prisma.share.findUnique({
-      where: { id: shareId },
-      include: {
-        folder: {
-          include: {
-            files: true,
-            children: true,
-          },
+    const share = await Share.findUnique(shareId, {
+      folder: {
+        include: {
+          files: true,
+          children: true,
         },
       },
     });
@@ -82,19 +74,19 @@ exports.viewSharedFolder = async (req, res) => {
 
 exports.listMyShares = async (req, res) => {
   try {
-    const shares = await prisma.share.findMany({
-      where: {
+    const shares = await Share.findMany(
+      {
         folder: {
           userId: req.user.id,
         },
       },
-      include: {
+      {
         folder: true,
       },
-      orderBy: {
+      {
         createdAt: 'desc',
-      },
-    });
+      }
+    );
 
     res.render('my-shares', { 
       shares, 

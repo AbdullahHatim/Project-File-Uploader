@@ -27,10 +27,13 @@ project-file-uploader/
 │   │   ├── db.js              # Prisma client instance
 │   │   ├── passport.js        # Passport.js configuration
 │   │   └── multer.js          # Multer configuration for file uploads
-│   ├── controllers/           # Route controllers (currently empty)
+│   ├── controllers/           # Route controllers (Auth, Folder, Share, Upload, User)
 │   ├── middleware/
 │   │   └── auth.js            # Authentication middleware
 │   ├── models/
+│   │   ├── File.js            # File model
+│   │   ├── Folder.js          # Folder model
+│   │   ├── Share.js           # Share model
 │   │   └── User.js            # User model
 │   ├── public/
 │   │   └── styles.css         # Global styles (Google Drive-like dashboard)
@@ -191,3 +194,4 @@ PORT=3000
 
 - **Folder Clickability**: Fixed an issue where folders could only be entered by clicking the folder name. Now, clicking anywhere within the folder's grid item (except the actions menu) will navigate into the folder.
 - **File Deletion from Storage**: Fixed a bug where deleting a file or folder only removed the database records but left the actual files in the `uploads/` directory. Deletion now correctly removes files from the local filesystem.
+- **MVC Refactor**: Refactored the project to strictly follow the MVC pattern. Extracted business logic from routes into dedicated controllers (`src/controllers/`) and data access logic into models (`src/models/`). This improves code maintainability and separation of concerns.
