@@ -9,6 +9,29 @@
       <p>Account created: <%= user.createdAt.toDateString() %></p>
     <% } %>
     <p>This is a protected route. You must be logged in to see this page.</p>
+    
+    <% if (typeof success_msg !== 'undefined' && success_msg) { %>
+      <div class="upload-success">
+        <%= success_msg %>
+      </div>
+    <% } %>
+
+    <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+      <div class="upload-error">
+        <%= error_msg %>
+      </div>
+    <% } %>
+    
+    <hr>
+    
+    <h3>Upload a File</h3>
+    <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+      <div class="form-group">
+        <label for="file">Choose file:</label>
+        <input type="file" name="file" id="file" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Upload</button>
+    </form>
   </div>
 </div>
 
