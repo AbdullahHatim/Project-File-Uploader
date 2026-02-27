@@ -114,6 +114,29 @@ button:hover {
   margin-top: 20px;
 }
 
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: white;
+  text-decoration: none;
+  padding: 12px 20px;
+  border-radius: 5px;
+  display: inline-block;
+  text-align: center;
+  transition: background-color 0.3s;
+  width: 100%;
+}
+
+.btn-secondary:hover {
+  background-color: #5a6268;
+  text-decoration: none;
+}
+
 .btn-primary {
   background: #667eea;
 }
@@ -154,25 +177,40 @@ a:hover {
 .navbar .user-info {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
 }
 
 .navbar .user-info span {
   color: #555;
   font-weight: bold;
+  margin-right: 10px;
 }
 
-.navbar a {
+.navbar .nav-link {
   color: #667eea;
   text-decoration: none;
   padding: 8px 16px;
-  border: 1px solid #667eea;
+  border: 1px solid transparent;
   border-radius: 5px;
   transition: all 0.3s;
 }
 
-.navbar a:hover {
-  background: #667eea;
+.navbar .nav-link:hover {
+  background: #f0f4ff;
+  border-color: #667eea;
+}
+
+.navbar .logout-btn {
+  color: #e74c3c;
+  text-decoration: none;
+  padding: 8px 16px;
+  border: 1px solid #e74c3c;
+  border-radius: 5px;
+  transition: all 0.3s;
+}
+
+.navbar .logout-btn:hover {
+  background: #e74c3c;
   color: white;
 }
 

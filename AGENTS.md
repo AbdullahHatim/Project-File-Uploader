@@ -36,14 +36,16 @@ project-file-uploader/
 │   │   └── styles.css         # Global styles (White background)
 │   ├── routes/
 │   │   ├── authRoutes.js      # Authentication routes
-│   │   └── userRoutes.js      # User routes (dashboard)
+│   │   ├── userRoutes.js      # User routes (dashboard)
+│   │   └── uploadRoutes.js    # File upload routes
 │   ├── views/
 │   │   ├── partials/          # EJS partials (header, footer)
 │   │   ├── login.ejs          # Login page
 │   │   ├── register.ejs       # Registration page
-│   │   ├── dashboard.ejs      # Protected dashboard with upload form
+│   │   ├── dashboard.ejs      # Protected dashboard
+│   │   ├── upload.ejs         # File upload page
 │   │   └── error.ejs          # Error page
-│   └── app.js                 # Express app configuration (Prisma Session Store, Upload Route)
+│   └── app.js                 # Express app configuration (Prisma Session Store)
 ├── uploads/                   # Local storage for uploaded files (ignored by git except .gitkeep)
 ├── .env                       # Environment variables
 ├── .gitignore                 # Git ignore file
@@ -106,6 +108,7 @@ PORT=3000
 | POST | `/register` | Handle registration |
 | GET | `/logout` | Logout |
 | GET | `/users/dashboard` | Protected dashboard |
+| GET | `/upload` | File upload page (Protected) |
 | POST | `/upload` | Handle file upload (Protected) |
 
 ## Authentication Flow
@@ -122,11 +125,11 @@ PORT=3000
 
 1. **Configuration**: Multer is configured in `src/config/multer.js` to use `diskStorage`. Files are saved to the `uploads/` directory with a unique filename (timestamp + random number + original extension).
 
-2. **Upload**: The dashboard contains a form with `enctype="multipart/form-data"`.
+2. **Upload**: The dedicated upload page (`/upload`) contains a form with `enctype="multipart/form-data"`.
 
-3. **Processing**: The `/upload` route in `app.js` uses the multer middleware. It handles errors (like file size limits) gracefully by rendering the dashboard with an error message.
+3. **Processing**: The `/upload` route in `src/routes/uploadRoutes.js` uses the multer middleware. It handles errors (like file size limits) gracefully by rendering the upload page with an error message.
 
-4. **Registration**: Upon successful upload to the filesystem, a record is created in the `File` table in the database, linked to the current user.
+4. **Registration**: Upon successful upload to the filesystem, a record is created in the `File` table in the database, linked to the current user. After a successful upload, the user is redirected to the dashboard after 2 seconds.
 
 ## Common Development Tasks
 

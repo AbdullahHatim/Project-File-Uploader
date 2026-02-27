@@ -12,9 +12,11 @@
     <h1>File Uploader</h1>
     <div class="user-info">
       <% if(user) { %>
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/upload" class="nav-link">Upload</a>
         <span>Welcome, <%= user.name %></span>
       <% } %>
-      <a href="/logout">Logout</a>
+      <a href="/logout" class="logout-btn">Logout</a>
     </div>
   </nav>
   <% } %>
