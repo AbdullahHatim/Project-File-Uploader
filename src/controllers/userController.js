@@ -2,6 +2,7 @@ const Folder = require('../models/Folder');
 const File = require('../models/File');
 const fs = require('fs').promises;
 const { existsSync } = require('fs');
+const cloudinary = require('cloudinary').v2;
 
 exports.showDashboard = async (req, res) => {
   const folderId = req.query.folderId ? parseInt(req.query.folderId) : null;
@@ -75,8 +76,13 @@ exports.deleteFile = async (req, res) => {
     }
 
     // Delete from actual storage first
-    if (existsSync(file.path)) {
-      await fs.unlink(file.path);
+    if (process.env.MODE === 'production') {
+      // For Cloudinary, filename is the public_id
+      await cloudinary.uploader.destroy(file.filename);
+    } else {
+      if (existsSync(file.path)) {
+        await fs.unlink(file.path);
+      }
     }
 
     // Delete from database

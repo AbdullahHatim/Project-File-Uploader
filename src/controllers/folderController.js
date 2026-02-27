@@ -4,6 +4,8 @@ const fs = require('fs').promises;
 const { existsSync } = require('fs');
 const archiver = require('archiver');
 const path = require('path');
+const cloudinary = require('cloudinary').v2;
+const axios = require('axios');
 
 exports.createFolder = async (req, res) => {
   const { name, parentId } = req.body;
@@ -44,13 +46,21 @@ exports.deleteFolder = async (req, res) => {
       return res.status(404).send('Folder not found');
     }
 
-    // Delete files from disk first
+    // Delete files from storage first
     await Promise.all(filesToDelete.map(async (file) => {
-      if (existsSync(file.path)) {
+      if (process.env.MODE === 'production') {
         try {
-          await fs.unlink(file.path);
+          await cloudinary.uploader.destroy(file.filename);
         } catch (err) {
-          console.error(`Failed to delete file ${file.path}:`, err);
+          console.error(`Failed to delete file ${file.filename} from Cloudinary:`, err);
+        }
+      } else {
+        if (existsSync(file.path)) {
+          try {
+            await fs.unlink(file.path);
+          } catch (err) {
+            console.error(`Failed to delete file ${file.path}:`, err);
+          }
         }
       }
     }));
@@ -123,8 +133,17 @@ exports.downloadFolder = async (req, res) => {
     const items = await Folder.getFolderContentRecursively(folder.id, folder.userId);
 
     for (const item of items) {
-      if (existsSync(item.path)) {
-        archive.file(item.path, { name: item.zipPath });
+      if (process.env.MODE === 'production') {
+        try {
+          const response = await axios.get(item.path, { responseType: 'stream' });
+          archive.append(response.data, { name: item.zipPath });
+        } catch (err) {
+          console.error(`Failed to add file ${item.path} to archive:`, err);
+        }
+      } else {
+        if (existsSync(item.path)) {
+          archive.file(item.path, { name: item.zipPath });
+        }
       }
     }
 

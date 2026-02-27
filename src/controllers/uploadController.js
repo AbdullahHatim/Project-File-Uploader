@@ -4,7 +4,9 @@ const File = require('../models/File');
 const Folder = require('../models/Folder');
 const Share = require('../models/Share');
 const fs = require('fs').promises;
+const { existsSync } = require('fs');
 const path = require('path');
+const cloudinary = require('cloudinary').v2;
 
 exports.showUploadForm = (req, res) => {
   const folderId = req.query.folderId || '';
@@ -50,8 +52,14 @@ exports.handleUpload = async (req, res) => {
       const limit = 250 * 1024 * 1024; // 250MB
 
       if (currentSize + req.file.size > limit) {
-        // Delete the file that was just uploaded by multer
-        await fs.unlink(req.file.path);
+        // Delete the file that was just uploaded
+        if (process.env.MODE === 'production') {
+          await cloudinary.uploader.destroy(req.file.filename);
+        } else {
+          if (existsSync(req.file.path)) {
+            await fs.unlink(req.file.path);
+          }
+        }
 
         return res.render('upload', { 
           user: req.user, 
@@ -118,7 +126,13 @@ exports.downloadFile = async (req, res) => {
       return res.status(404).send('File not found or access denied');
     }
 
-    res.download(file.path, file.filename);
+    if (process.env.MODE === 'production') {
+      // For Cloudinary, we redirect to the URL
+      return res.redirect(file.path);
+    } else {
+      // For local storage, we use res.download
+      res.download(file.path, file.filename);
+    }
   } catch (error) {
     console.error('Download error:', error);
     res.status(500).send('Error downloading file');
