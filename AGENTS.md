@@ -119,6 +119,8 @@ PORT=3000
 | POST | `/register` | Handle registration |
 | GET | `/logout` | Logout |
 | GET | `/users/dashboard` | Protected dashboard (supports `?folderId=`) |
+| GET | `/users/files/:id/details` | View file details |
+| GET | `/users/folders/:id/details` | View folder details |
 | GET | `/upload` | File upload page (Protected) |
 | POST | `/upload` | Handle file upload (Protected) |
 | POST | `/folders/create` | Create a new folder |

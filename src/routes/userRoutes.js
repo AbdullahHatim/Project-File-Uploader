@@ -47,4 +47,64 @@ router.get('/dashboard', ensureAuthenticated, async (req, res) => {
   }
 });
 
+// File Details
+router.get('/files/:id/details', ensureAuthenticated, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const file = await prisma.file.findUnique({
+      where: { id: parseInt(id), userId: req.user.id },
+      include: { folder: true }
+    });
+    if (!file) return res.status(404).send('File not found');
+    res.render('details', { type: 'file', item: file });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Error loading file details');
+  }
+});
+
+// Folder Details
+router.get('/folders/:id/details', ensureAuthenticated, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const folder = await prisma.folder.findUnique({
+      where: { id: parseInt(id), userId: req.user.id },
+      include: { 
+        parent: true,
+        files: true,
+        children: true
+      }
+    });
+    if (!folder) return res.status(404).send('Folder not found');
+    res.render('details', { type: 'folder', item: folder });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Error loading folder details');
+  }
+});
+
+// Delete File
+router.post('/files/:id/delete', ensureAuthenticated, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const file = await prisma.file.findUnique({
+      where: { id: parseInt(id), userId: req.user.id }
+    });
+
+    if (!file) {
+      return res.status(404).send('File not found');
+    }
+
+    // Delete from database
+    await prisma.file.delete({
+      where: { id: parseInt(id), userId: req.user.id }
+    });
+
+    res.redirect(file.folderId ? `/users/dashboard?folderId=${file.folderId}` : '/users/dashboard');
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Error deleting file');
+  }
+});
+
 module.exports = router;

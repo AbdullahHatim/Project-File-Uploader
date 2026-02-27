@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><%= type === 'file' ? 'File' : 'Folder' %> Details</h2>
+        <a href="/users/dashboard<%= item.folderId || item.parentId ? '?folderId=' + (item.folderId || item.parentId) : '' %>" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2 text-center">
+                    <% if (type === 'file') { %>
+                        <i class="bi bi-file-earmark-text" style="font-size: 4rem; color: #4285f4;"></i>
+                    <% } else { %>
+                        <i class="bi bi-folder-fill" style="font-size: 4rem; color: #fbbc05;"></i>
+                    <% } %>
+                </div>
+                <div class="col-md-10">
+                    <h3 class="card-title"><%= type === 'file' ? item.filename : item.name %></h3>
+                    <hr>
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th style="width: 200px;">ID:</th>
+                                <td><%= item.id %></td>
+                            </tr>
+                            <% if (type === 'file') { %>
+                                <tr>
+                                    <th>Size:</th>
+                                    <td><%= (item.size / 1024).toFixed(2) %> KB</td>
+                                </tr>
+                                <tr>
+                                    <th>MIME Type:</th>
+                                    <td><%= item.mimetype %></td>
+                                </tr>
+                                <tr>
+                                    <th>Path:</th>
+                                    <td><code><%= item.path %></code></td>
+                                </tr>
+                            <% } %>
+                            <tr>
+                                <th>Created At:</th>
+                                <td><%= item.createdAt.toLocaleString() %></td>
+                            </tr>
+                            <% if (type === 'folder') { %>
+                                <tr>
+                                    <th>Updated At:</th>
+                                    <td><%= item.updatedAt.toLocaleString() %></td>
+                                </tr>
+                                <tr>
+                                    <th>Contains:</th>
+                                    <td>
+                                        <%= item.files.length %> files, <%= item.children.length %> subfolders
+                                    </td>
+                                </tr>
+                            <% } %>
+                            <tr>
+                                <th>Location:</th>
+                                <td>
+                                    <% if (type === 'file') { %>
+                                        <%= item.folder ? 'Folder: ' + item.folder.name : 'Root' %>
+                                    <% } else { %>
+                                        <%= item.parent ? 'Parent Folder: ' + item.parent.name : 'Root' %>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-end gap-2">
+            <% if (type === 'file') { %>
+                <form action="/users/files/<%= item.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this file?')">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete File
+                    </button>
+                </form>
+            <% } else { %>
+                <form action="/folders/delete/<%= item.id %>" method="POST" onsubmit="return confirm('Are you sure you want to delete this folder and all its contents?')">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete Folder
+                    </button>
+                </form>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
